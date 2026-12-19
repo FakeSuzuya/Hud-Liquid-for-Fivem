@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="249" height="249" viewBox="0 0 249 249">
+<rect width="249" height="249" fill="#222b36"/>
+<g fill="none" stroke="#424c58" stroke-width="3">
+<path d="M10 0L-5 60 56 73 79 94 160 109M44 0L31 50 91 61M-5 165L163 195M-2 189L162 218M0 214L163 241M67 106L41 240M78 129L52 256M164 125L151 239M0 89L56 97M40 89L22 177M13 68L4 108M89 73L180 89M142 -4L111 95M173 3L150 85"/>
+<path stroke-width="7" d="M108 -9L87 64Q84 80 74 87L59 103 20 258M156 -5L135 75Q132 88 117 101L100 117 82 256M197 -3L167 77Q150 87 134 114T118 260M-4 100L192 127M-4 143L185 168M-9 225L110 244M48 13L221 60"/>
+<path stroke-width="19" d="M247 -4Q191 32 180 94T188 207L204 251"/>
+<path stroke="#b6dafe" stroke-width="4" stroke-linecap="round" d="M124 170L127 126Q128 118 132 105L137 91Q141 82 149 82L160 81Q168 81 171 72L180 43"/>
+</g>
+<circle cx="180" cy="43" r="6" fill="#edf3f9"/>
+<path fill="#aacbec" stroke="#d8eaff" d="M124 154L137 182 124 176 111 182Z"/>
+<circle cx="36" cy="32" r="17" fill="#0d1724" opacity=".8"/>
+<text x="36" y="29" text-anchor="middle" fill="white" font-size="12" font-family="Arial">N</text>
+<path d="M36 32L40 41H32Z" fill="white"/>
+</svg>

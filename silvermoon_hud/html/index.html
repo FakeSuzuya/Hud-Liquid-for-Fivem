@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silvermoon RP · HUD</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/icons.js"></script>
+  <script defer src="app.js"></script>
+<link rel="stylesheet" href="death.css">
+<script defer src="death.js"></script>
+</head>
+<body>
+  <main id="hud" hidden>
+    <section class="module" id="radar" aria-label="Radar">
+      <div id="map" class="glass">
+        <div id="compass" hidden>
+          <div class="dial"><div id="ribbon" aria-hidden="true"></div></div>
+          <div id="degrees" hidden></div>
+        </div>
+      </div>
+      <div id="directions" class="glass" hidden><b id="maneuver"></b><span id="remaining"></span></div>
+      <div id="notices"></div>
+      <div class="glass" id="street"><i data-icon="MapPin"></i><span></span></div>
+    </section>
+    <section class="module" id="vitals" aria-label="Personnage">
+      <div class="row" id="oxygen"></div>
+      <div class="row" id="health"></div>
+      <div class="row" id="armor"></div>
+      <div class="row" id="needs"></div>
+    </section>
+    <section class="module" id="vehicle" aria-label="Véhicule">
+      <div class="glass cluster">
+        <div class="instruments">
+          <div id="turns" hidden><svg id="leftTurn" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg><svg id="rightTurn" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></div>
+          <span id="shiftUp" hidden>↑</span>
+          <div class="speed"><b id="number"></b><span id="unit"></span></div>
+          <div id="gear" class="gear"></div>
+        </div>
+        <div class="rpm" aria-label="Régime moteur"></div>
+      </div>
+      <div class="glass tank" id="tank"><i data-icon="Fuel"></i><svg id="charge" hidden viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="2"/><path d="M23 10v4M12 8l-3 5h4l-2 3"/></svg><b id="percent" hidden></b></div>
+      <div id="odometer" class="glass" hidden><svg viewBox="0 0 24 24"><path d="M5 3 1 21M19 3l4 18M12 3v3m0 4v4m0 4v3"/></svg><span id="distance"></span></div>
+      <div id="belt" class="glass" hidden>
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="4" r="2.6"/><path fill="currentColor" stroke="none" d="M5 15 6 10Q7 7 11 8L14 8ZM9 16 16 9 18 16Z"/><path d="M3 19 20 2M7 18h11m-10 1 1 3m7-3-1 3"/></svg>
+      </div>
+      <div class="signals glass">
+          <i id="brake" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 16V8h3a2 2 0 0 1 0 4h-3M3 5q-5 7 0 14M21 5q5 7 0 14"/></svg></i>
+          <i id="door" hidden><svg viewBox="0 0 24 24"><path d="M3 20V10l7-7h11v17ZM4 10h17m-7 4h3"/></svg></i>
+          <i id="boot" hidden><svg viewBox="0 0 24 24"><path d="M2 16V11l4-5h7l4 5h5v5h-3M6 16h8m3-5 5-7"/><circle cx="5" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg></i>
+          <i id="battery" hidden><svg viewBox="0 0 24 24"><path d="M2 6h20v13H2ZM6 4h2m8 0h2M5 12h4m5 0h5m-2.5-2.5v5"/></svg></i>
+          <i id="heat" hidden><svg viewBox="0 0 24 24"><path d="M8 13V4a2 2 0 0 1 4 0v9a5 5 0 1 1-4 0M16 5h4m-4 4h3m-3 4h4"/></svg></i>
+          <i id="limiter" hidden>MAX</i>
+          <i id="boost" hidden></i>
+          <i data-icon="Gauge" id="cruise" hidden></i>
+          <i id="lights" hidden><svg viewBox="0 0 24 24"><path d="M10 4q16 0 11 12-2 4-11 4Q6 12 10 4ZM1 6h5M1 12h4m-4 6h5"/></svg></i>
+          <i id="engine" hidden><svg viewBox="0 0 24 24"><path d="M5 8h3l2-3h6l2 3h2v3l3-2v10l-3-2v2H9l-4-4ZM1 9v7m0-4h4m5-10h6m-3 0v3"/></svg></i>
+      </div>
+      <div class="driveExtras">
+        <div id="telemetry" class="glass" hidden></div>
+        <span id="limit" hidden></span>
+      </div>
+    </section>
+    <section class="module" id="info" aria-label="Voix et heure">
+      <img src="assets/logo.webp" alt="Silvermoon RP" draggable="false" id="logo">
+      <div class="glass comms" id="capsule">
+        <div id="voice">
+          <div class="voiceGlyph">
+            <i id="micGlyph" data-icon="Mic"></i>
+            <svg id="radioGlyph" viewBox="0 0 24 24" hidden><rect x="3" y="8" width="11" height="14" rx="2"/><path d="M6 8V2m4 6V5m-4 7h5m-5 3h5m-5 3h3"/><path class="ripple" d="M17 6q3 3 0 6"/><path class="ripple" d="M20 3q6 6 0 12"/></svg>
+            <svg id="callGlyph" viewBox="0 0 24 24" hidden><path d="M5 3h4l2 5-3 3q2 4 6 6l3-3 5 2v3q0 4-6 2C8 18 2 11 2 6q0-3 3-3Z"/></svg>
+            <svg id="lostGlyph" viewBox="0 0 24 24" hidden><path d="m3 3 18 18M2 9l4-3m4-1q6-1 12 4M5 13q3-3 6-3m-3 7q4-4 8 0m-4 3v.2"/></svg>
+          </div>
+          <div id="voiceDots" aria-hidden="true"><b></b><b></b><b></b></div>
+          <div class="wave" id="speechWave" aria-hidden="true"><b style="--h:5px;--beat:295ms;--lag:-0ms"></b><b style="--h:9px;--beat:190ms;--lag:-83ms"></b><b style="--h:13px;--beat:255ms;--lag:-166ms"></b><b style="--h:16px;--beat:215ms;--lag:-249ms"></b><b style="--h:18px;--beat:285ms;--lag:-332ms"></b><b style="--h:14px;--beat:175ms;--lag:-415ms"></b><b style="--h:11px;--beat:245ms;--lag:-498ms"></b><b style="--h:8px;--beat:205ms;--lag:-581ms"></b><b style="--h:5px;--beat:315ms;--lag:-664ms"></b></div>
+          <span id="voiceLabel"></span><span id="voiceDistance"></span>
+        </div>
+        <time id="clock"></time>
+      </div>
+      <div id="voiceSheet" class="glass" aria-hidden="true"></div>
+    </section>
+    <div id="more" class="glass" hidden></div>
+  </main>
+  <div id="grid" hidden></div><div id="gx" hidden></div><div id="gy" hidden></div>
+  <aside id="panel" role="dialog" aria-labelledby="editorTitle" hidden>
+    <header>
+      <img src="assets/logo.webp" alt="" draggable="false">
+      <h1 id="editorTitle">Réglages du HUD</h1>
+      <select id="profile" aria-label="Profil"><option value="0">Profil 1</option><option value="1">Profil 2</option><option value="2">Profil 3</option></select>
+      <button id="share" aria-expanded="false" aria-controls="transfer">Transférer</button>
+      <button id="cancel" title="Fermer sans enregistrer (Échap)" aria-label="Fermer sans enregistrer"><i data-icon="X"></i></button>
+    </header>
+    <div class="workspace">
+      <div class="rail">
+        <h3>Modules</h3>
+        <nav id="tabs" aria-label="Modules"></nav>
+        <h3>Préférences</h3>
+        <nav id="settings" aria-label="Préférences">
+          <button data-page="display"><i data-icon="SlidersHorizontal"></i>Affichage</button>
+          <button data-page="comfort"><i data-icon="Eye"></i>Confort</button>
+          <button data-page="automatic"><i data-icon="Settings2"></i>Profils auto</button>
+        </nav>
+      </div>
+      <div class="body">
+        <div class="sectionTitle">
+          <h2 id="pageTitle"></h2>
+          <label id="preview">Aperçu <select id="scene" aria-label="Scène d’aperçu"><option value="">En direct</option><option value="road">Conduite</option><option value="rest">À l’arrêt</option><option value="moto">Moto</option><option value="boat">Bateau</option><option value="plane">Avion</option><option value="heli">Hélicoptère</option><option value="bike">Vélo</option><option value="alerts">Alertes</option><option value="swim">Immersion</option><option value="run">À pied</option></select></label>
+        </div>
+        <section id="modulePage">
+          <div class="sliders">
+        <label>Taille <input type="range" id="scale" min="60" max="150" step="1"><output></output></label>
+        <label>Opacité <input type="range" id="alpha" min="20" max="100" step="1"><output></output></label>
+      </div>
+      
+          <div class="choices switches"><label>Verrouiller<input type="checkbox" id="lock"></label><label>Grille magnétique<input type="checkbox" id="snap" checked></label></div>
+          <div id="voicePrefs" hidden>
+            <h3>Microphone et communications</h3>
+            <div class="choices">
+              <label>Mode<select id="voiceMode"><option value="mini">Minimaliste</option><option value="dynamic">Dynamique</option><option value="full">Complet</option></select></label>
+              <label>Couleur<input type="color" id="voiceColor"></label>
+              <label>Horloge<select id="clockSource"><option value="rp">Heure RP</option><option value="local">Heure réelle</option></select></label>
+              <label>Format<select id="clockFormat"><option value="24">24 h</option><option value="12">12 h</option></select></label>
+            </div>
+            <label>Lumière<input type="range" min="0" max="100" id="voiceLight"><output></output></label>
+            <label>Fermeture<input type="range" min="0" max="1200" step="50" id="voiceDelay"><output></output></label>
+            <label id="simLabel" hidden>Essai vocal<select id="voiceSim"></select></label>
+          </div>
+          <div id="dialPrefs" hidden>
+            <h3>Cadran circulaire</h3><button type="button" id="drivePreview">Simuler la conduite</button>
+            <div class="choices">
+              <label>Style<select id="variantDial"><option value="standard">Standard</option><option value="minimal">Minimaliste</option><option value="sport">Sport</option></select></label>
+              <label>Couleur<input type="color" id="dialColor"></label>
+              <label>Anneau<select id="dialWidth"><option>3</option><option>4</option><option>5</option></select></label>
+              <label>Tolérance<select id="tolerance"><option value="0">0 km/h</option><option value="3">3 km/h</option><option value="5">5 km/h</option><option value="10">10 km/h</option></select></label>
+            </div>
+            <label>Reflets<input type="range" min="0" max="100" id="shine"><output></output></label>
+            <label>Animations<input type="range" min="0" max="100" id="motion"><output></output></label>
+            <div class="choices"><label>Son de ceinture<input type="checkbox" id="beltSound"></label><label>Arrêt discret<input type="checkbox" id="park"></label></div>
+          </div>
+          <h3>Éléments visibles</h3>
+          <div class="choices" id="options"></div>
+          <p class="hint"><i data-icon="Move"></i><span id="moveHint"></span></p>
+        </section>
+        <section id="display" hidden>
+          <div class="presets" role="group" aria-label="Préréglages">
+        <button data-mode="immersive">Immersif</button>
+        <button data-mode="balanced">Équilibré</button>
+        <button data-mode="full">Complet</button>
+      </div>
+          <p id="presetHelp"></p>
+          <div class="general"><label>Verre dynamique<input type="checkbox" id="dynamic"></label>
+        <label>HUD intelligent<input type="checkbox" id="smart"></label>
+        <label>Vitesse <select id="units"><option>km/h</option><option>mph</option></select></label>
+        <label>Minimaliste<input type="checkbox" id="minimal"></label>
+        <label>Cinématique<input type="checkbox" id="cinema"></label>
+      </div>
+        </section>
+        <section id="comfort" hidden>
+          <div class="general"><label>Éviter les superpositions<input type="checkbox" id="avoid"></label>
+          <label>Mode streamer · tous les profils<input type="checkbox" id="streamer"></label>
+          <label>Animations réduites<input type="checkbox" id="reduce"></label>
+          <label>Contraste renforcé<input type="checkbox" id="contrast"></label>
+          <label>Mode performance<input type="checkbox" id="performance"></label>
+          <label>Texte <input type="range" id="font" min="90" max="120" step="5"><output></output></label>
+          <label>Notifications <input type="range" id="duration" min="2" max="8" step=".5"><output></output></label>
+        </div>
+          <details id="medicalSettings"><summary>Écran d’inconscience</summary>
+          <div class="general">
+          <label>Flou <input type="range" id="medblur" min="0" max="100" step="5"><output></output></label>
+          <label>Pulsations <input type="range" id="medvolume" min="0" max="100" step="5"><output></output></label>
+          <label>Taille <input type="range" id="medsize" min="85" max="110" step="5"><output></output></label>
+          <label>Opacité <input type="range" id="medglass" min="40" max="100" step="5"><output></output></label>
+          <label>Afficher le lieu<input type="checkbox" id="medlocation"></label>
+          </div><button id="medPreview" type="button">Aperçu de l’inconscience</button></details>
+          <p>Le mode streamer masque la carte, le GPS et les notifications Silvermoon sur tous les profils.</p>
+        </section>
+        <section id="automatic" hidden>
+          <p>La règle de déplacement passe avant celle de l’écran. Sans règle, le profil sélectionné en haut reste actif.</p>
+          <div id="rules"></div>
+        </section>
+        <section id="transfer" hidden>
+          <p>Copie le profil sélectionné ou colle un code à importer. Les règles automatiques et le mode streamer restent personnels.</p>
+          <textarea maxlength="3000" id="code" aria-label="Code du profil" spellcheck="false"></textarea>
+          <div class="tools"><button id="copy">Copier le profil</button><button id="load">Importer</button><span id="feedback" role="status"></span></div>
+        </section>
+        <div id="notice" role="status"></div>
+      </div>
+    </div>
+    <footer>
+      <button id="undo" aria-label="Annuler la modification" title="Annuler (Ctrl + Z)"><i data-icon="RotateCcw"></i></button>
+      <button id="redo" aria-label="Rétablir la modification" title="Rétablir (Ctrl + Y)"><i data-icon="RotateCcw"></i></button>
+      <button id="reset" title="Réinitialiser le profil sélectionné">Réinitialiser le profil</button>
+      <button id="discard">Annuler</button>
+      <button id="save"><i data-icon="Check"></i>Enregistrer</button>
+    </footer>
+  </aside>
+</body>
+</html>

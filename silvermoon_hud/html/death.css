@@ -1,0 +1,102 @@
+#medicalSettings{margin:12px 0}
+#medicalSettings summary{cursor:pointer;color:#cdeaff;padding:10px 0}
+#medPreview,#medClose,#medLab button,#medLab select{background:#1b3046;color:#edf3f9;border:1px solid #c3cedb66;padding:8px 14px;border-radius:12px;cursor:pointer}
+.inComa #hud,.inComa #panel{visibility:hidden}
+#medical{position:fixed;inset:0;z-index:99999;isolation:isolate;--ice:#9ceaff;color:#f5f8fc;font:500 min(1.195vw,2.125vh)/1.25 Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 6px #041327a6;pointer-events:none}
+#medWorld,#medShade,#medContent{position:absolute;inset:0}
+.demo #medWorld{background:#132237 url(assets/medical.webp) center 42%/cover;filter:blur(var(--medBlur)) saturate(var(--medSaturation,.32)) brightness(.66);transform:scale(1.78);animation:medDrain 1.8s ease both}
+#medShade{background:radial-gradient(ellipse at 50% 46%,transparent 23%,rgba(4,13,28,var(--shade))),linear-gradient(#0b203d61,transparent 45%,#08172a9c);animation:medFade 800ms ease both}
+#medContent{transition:opacity 240ms}
+#medical.medHidden #medContent{opacity:0}
+#medBrand,#medStatus,#medPlace,#medLine,#medLine span,#medActions,#medActions>div,#medLock,#medTimes>div>div:first-child{display:flex;align-items:center;justify-content:center;gap:.8em}
+#medBrand{position:absolute;top:3%;right:2.2%;font-size:.84em;letter-spacing:.42em}
+#medBrand img{height:3.65em;width:4.7em;object-fit:contain;padding-right:1em;border-right:1px solid #d5e0ed69}
+#medTop,#medBottom{position:absolute;left:50%;text-align:center;transform:translateX(-50%) scale(var(--medScale));white-space:nowrap}
+#medTop{top:3.8%;transform-origin:top}
+#medBottom{bottom:2.3%;transform-origin:bottom}
+#ecg{width:20em;height:2.9em;margin:auto;stroke:#ff918b;stroke-width:3;filter:drop-shadow(0 0 .45em #ff706a80);mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent);stroke-dasharray:500;animation:medTrace 1.15s ease-out both}
+#medTop h1{font:700 2.2em/1.17 Inter,sans-serif;letter-spacing:-.035em;margin:.2em 0 .31em;animation:medUp 550ms 100ms both}
+#medical .medGlass,#medLab{border-radius:8em;background:linear-gradient(162deg,#d9ebff1a,transparent 36%),linear-gradient(#a0c8f41c,transparent 28%,#accbfa0c),rgba(12,24,41,var(--medOpacity));border:1px solid #d7e9ff85;box-shadow:0 .5em 1.5em #06112440,inset 0 1px 2px #ffffff57,inset 0 -.16em .5em #a9c9e813}
+#medical #medStatus{margin:auto;width:max-content;font-size:1.26em;padding:.35em 1.1em;animation:medUp 450ms 280ms both}
+#medStatus svg,#medPlace svg,#medTimes>div+div svg{color:var(--ice)}
+#medStatus svg{height:1.5em;width:1.65em}
+#medPlace{margin-top:.65em;font-size:1.05em;gap:.4em;animation:medUp 450ms 400ms both}
+#medPlace svg{width:1.1em;height:1.1em}
+#medical #medCard{border-radius:2.35em;width:50.4em;padding:0 1.4em 1.4em;border-color:#e4f1ffad;animation:medUp 580ms 360ms both;margin:auto}
+#medLine{height:3.22em;gap:1.8em;position:relative;color:#c7d1df}
+#medLine:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#cad9ee70 8% 92%,transparent)}
+#medLine b{width:4.35em;height:1px;background:linear-gradient(90deg,transparent,#cfe5ff)}
+#medLine svg,#medTimes svg{width:1.55em;height:1.55em;stroke-width:1.55}
+#medLine .past{color:white}
+#medLine .present,#medLine .past svg,#medTimes>div+div{color:var(--ice)}
+#medTimes{display:grid;grid-template-columns:1fr 1fr;padding-top:.82em}
+#medTimes>div+div{border-left:1px solid #dae7f459}
+#medTimes>div>div:first-child{color:#f4f7fc}
+#medTimes strong{display:block;font:600 2.83em/1.12 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:.03em 0 .12em}
+#medTimes .soon{color:#ffcb8b}
+#medTimes .urgent{color:#ff968c}
+.medTrack{margin:auto;width:73%;border-radius:1em;height:.38em;background:#d4deed55;overflow:hidden}
+.medTrack div{border-radius:inherit;height:100%;background:currentColor;transform-origin:left;transition:transform 300ms linear}
+#medActions{margin-top:.83em;gap:1.7em;animation:medUp 420ms .65s both}
+#medActions>div{min-width:16em;padding:.38em 1.1em;gap:1em}
+#medActions kbd{font:600 .94em Inter,sans-serif;padding:.06em .38em;border:.1em solid;border-radius:.32em}
+#medProtection{display:flex;align-items:center;justify-content:center;gap:.62em;height:3.2em;border-bottom:1px solid #d5e8ff40}
+#medProtection svg{color:var(--ice);width:1.35em;height:1.35em}
+#medToast{position:absolute;left:max(3vw,var(--medSafe,0px));top:54%;width:max-content;max-width:38vw;--font:1;
+  font-size:clamp(14px,.78em,30px);padding:.78em 1.12em;gap:.8em;transition:opacity 200ms ease,transform 200ms ease}
+#medToast.leaving{transform:translateY(-5px)}
+#medToast i{width:1.5em;height:1.5em}
+#medToast svg{width:100%;height:100%}
+#medToast span{white-space:normal}
+#ecg path:first-child{opacity:.84}
+#ecg .medPulse{stroke:#ffd3c5;stroke-width:4.2;stroke-dasharray:13 100;animation:medBeat 2.4s linear infinite}
+#medical.medHidden #ecg .medPulse{animation-play-state:paused}
+@keyframes medBeat{
+  0%{stroke-dashoffset:13;opacity:0}
+  12%{opacity:.8}
+  30%{stroke-dashoffset:-34;opacity:.9}
+  42%{stroke-dashoffset:-46;opacity:1}
+  57%{stroke-dashoffset:-60;opacity:.9}
+  85%,100%{stroke-dashoffset:-101;opacity:0}
+}
+#medReturn{position:relative;overflow:hidden}
+#medReturn.pressed:after{content:'';position:absolute;inset:0;background:#97ebff45;transform-origin:left;animation:medHold var(--hold) linear both}
+#medLock{font-size:.89em;color:#d4deeb;gap:.55em;margin-top:.85em;animation:medFade 550ms .88s both}
+#medLock svg{width:1.3em;height:1.3em}
+#medClose,#medLab{position:absolute;top:3%;left:2%;pointer-events:auto;font:500 14px Inter,sans-serif}
+#medLab{display:grid;gap:7px;padding:12px;border-radius:18px}
+#medLab small{text-align:center}
+#medical.recover #medBottom,#medical.recover #medStatus,#medical.recover #medPlace,#medical.recover #medLab{visibility:hidden}
+/* La scène et les bords évoluent. Aucun déplacement de la caméra ni du texte. */
+#medBreath,#medWake{position:absolute;inset:0;pointer-events:none;opacity:0}
+#medBreath{background:radial-gradient(ellipse at 50% 48%,transparent 33%,#060f22 105%);animation:medBreathe 4.8s ease-in-out infinite}
+#medical.medHidden #medBreath{animation-play-state:paused;visibility:hidden}
+@keyframes medBreathe{
+  0%,100%{opacity:.025}
+  21%{opacity:.14}
+  25%{opacity:.105}
+  29%{opacity:.128}
+  54%{opacity:.04}
+  71%{opacity:.085}
+  75%{opacity:.062}
+  79%{opacity:.076}
+}
+@keyframes medDrain{from{filter:blur(0px) saturate(1) brightness(1)}}
+#medical.recover #medBreath,#medical.recover #medToast,#medical.recover .medPulse{display:none}
+#medical.recover #medContent{animation:medFade .53s .24s reverse both}
+#medical.recover #medShade{animation:medFade 1.1s reverse both}
+#medical.recover #medWorld{animation:medClarity 1.1s ease-out both}
+#medical.recover #medWake{background:radial-gradient(ellipse at center,#e0f3ff88,transparent 76%);animation:medWake 1.1s ease-out both}
+@keyframes medWake{0%,100%{opacity:0}24%{opacity:.23}}
+@keyframes medClarity{
+  from{filter:blur(var(--medBlur)) saturate(var(--medSaturation,.32)) brightness(.66)}
+  to{filter:blur(0px) saturate(1) brightness(1)}
+}
+@keyframes medHold{from{transform:scaleX(0)}}
+@keyframes medTrace{from{stroke-dashoffset:500}}
+@keyframes medFade{from{opacity:0}to{opacity:1}}
+@keyframes medUp{from{opacity:0;transform:translateY(.48em)}to{opacity:1;transform:none}}
+.reduce #medical *,.performance #medical *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#medical *{animation:none!important;transition:none!important}}
+
+#medical:has(#medClose:not([hidden])){pointer-events:auto}
