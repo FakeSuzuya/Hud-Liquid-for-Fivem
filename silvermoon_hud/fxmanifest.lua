@@ -3,12 +3,12 @@ game 'gta5'
 
 name 'silvermoon_hud'
 description 'Silvermoon RP • HUD et radar natif'
-version '2.12.4'
+version '2.13.0'
 
 ui_page 'html/index.html'
-chat_theme 'silvermoon_medical' { script = 'html/medical-chat.js' }
+chat_theme 'silvermoon_medical' { style = 'body{display:none!important}', script = 'html/medical-chat.js' }
 files {
-    'html/medical-chat.js', 'html/death.css', 'html/death.js',
+    'html/commands.css', 'html/commands.js', 'html/medical-chat.js', 'html/death.css', 'html/death.js',
     'html/index.html', 'html/style.css', 'html/app.js',
     'html/assets/Inter.woff2', 'html/assets/LICENSE-Inter.txt',
     'html/assets/logo.webp', 'html/assets/icons.js',
@@ -25,9 +25,11 @@ client_scripts {
     'client/radar.lua',
     'client/medical_effects.lua',
     'client/death.lua',
-    'client/main.lua'
+    'client/main.lua',
+    'client/commands.lua'
 }
 server_script 'server/preferences.lua'
+server_script 'server/commands.lua'
 
 server_script 'server/mileage.lua'
 

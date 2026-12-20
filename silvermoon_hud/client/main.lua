@@ -83,6 +83,10 @@ RegisterNUICallback('ready', function(_, cb)
     end)
 end)
 
+function H.nuiFocus(active, cursor)
+    SetNuiFocus(active, cursor)
+end
+
 local function edit(open)
     H.editing = open
     if open then
@@ -90,7 +94,7 @@ local function edit(open)
         H.radarVisibility()
         focus(false)
     end
-    SetNuiFocus(open, open)
+    H.nuiFocus(open, open)
     SendNUIMessage({action = 'edit', open = open})
     if not open and deferred then
         deferred = false
@@ -118,7 +122,7 @@ RegisterNUICallback('close', function(data, cb)
     cb('ok')
 end)
 AddEventHandler('onClientResourceStop', function(r)
-    if r == GetCurrentResourceName() and H.editing then SetNuiFocus(false, false) end
+    if r == GetCurrentResourceName() and H.editing then H.nuiFocus(false, false) end
 end)
 
 CreateThread(function()
@@ -126,6 +130,7 @@ CreateThread(function()
         local paused = not NetworkIsPlayerActive(PlayerId()) or IsPauseMenuActive()
             or IsScreenFadedOut() or IsPlayerSwitchInProgress() or IsCutsceneActive()
         H.paused = paused
+        if H.checkCommands then H.checkCommands() end
         H.set('paused', paused)
         if paused then H.set('focus', false) end
         if paused or H.data.covered or H.data.phone or H.editing then H.set('voiceHeld',false) end

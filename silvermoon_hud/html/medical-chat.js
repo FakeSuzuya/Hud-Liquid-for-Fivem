@@ -11,6 +11,14 @@
       window.removeEventListener('message',handle,true);
       delete window[key];
     }
+    // Si le chat Cfx a déjà capté T pendant le chargement, annuler sa saisie.
+    if(data?.type==='ON_OPEN'){
+      event.stopImmediatePropagation();
+      setTimeout(()=>fetch('https://chat/chatResult',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({canceled:true})
+      }).catch(()=>{}),60);
+      return;
+    }
     if(data?.type!=='ON_TEMPLATE_ADD'||data.template?.id!==key)return;
     event.stopImmediatePropagation();
     if(data.template.html==='hide')document.head.append(css);

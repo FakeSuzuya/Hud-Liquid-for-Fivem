@@ -45,7 +45,10 @@ local function validLayout(p)
             if not allowed[name] or not number(value,0,2) or value%1~=0 then return false end
         end
     end
-    for _, name in ipairs({'radar','vitals','vehicle','info'}) do
+    if p.commandWidth~=nil and not number(p.commandWidth,240,520) then return false end
+    local names={'radar','vitals','vehicle','info'}
+    if p.modules.commands~=nil then names[#names+1]='commands' end
+    for _, name in ipairs(names) do
         local m = p.modules[name]
         if type(m) ~= 'table' or not number(m.scale,60,150) or not number(m.alpha,20,100)
             or (m.locked ~= nil and type(m.locked) ~= 'boolean')

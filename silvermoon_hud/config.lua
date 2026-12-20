@@ -77,3 +77,26 @@ Config.DeathScreen = {
     ShowLocation=true, ShowMedicalTimeline=true, ShowCameraLock=true,
     AllowHideInterface=true, AlertKey='G', HideKey='H', RespawnKey='E'
 }
+
+
+-- Commandes publiques reconnues si leur ressource est réellement chargée.
+Config.CommandBar = {
+    Key = 'T',
+    -- Uniquement pour les ressources dont TOUTES les commandes sont publiques.
+    PublicResources = {}, -- exemple ['mes_emotes']=true
+    Public = {
+        hudc = 'Personnaliser son interface', hud = 'Ouvrir les réglages du HUD',
+        me = 'Décrire une action', ['do'] = 'Décrire un fait observable',
+        report = 'Contacter le staff', id = 'Voir son identifiant',
+        emote = 'Jouer une animation', help = 'Consulter l’aide'
+    }
+}
+Config.CommandBar.Public[Config.Command] = 'Ouvrir les réglages du HUD'
+local excluded = {}
+for word in ('say say_team chat ooc looc hrp global local pm msg dm tell whisper w mp meooc togglechat bind unbind exec set seta sets connect disconnect quit restart stop ensure start refresh rcon'):gmatch('%S+') do
+    excluded[word]=true
+end
+function SilverBarName(name)
+    return type(name)=='string' and #name<=48 and name:match('^[a-z0-9][a-z0-9_%-]*$')
+        and not name:match('^sm_') and not excluded[name]
+end

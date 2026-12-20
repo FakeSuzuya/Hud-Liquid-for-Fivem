@@ -260,6 +260,8 @@ end)
 -- Les composants "ThisFrame" et la barre Scaleform sont réinitialisés par GTA à chaque image.
 CreateThread(function()
     while true do
+        -- Le chat Cfx lit INPUT_MP_TEXT_CHAT_ALL à chaque image, même sans carte.
+        DisableControlAction(0,245,true)
         if installed and not H.paused then
             -- Un seul recalcul après la dernière modification. Laisser au joueur
             -- la priorité sur la grande carte et reporter si le radar est masqué.
@@ -272,8 +274,8 @@ CreateThread(function()
             HideHudComponentThisFrame(8)
             HideHudComponentThisFrame(9)
             if visible and not previousBig and not originalLayout and cfg.HideVanillaBars then bars(3) end
-            Wait(0)
-        else Wait(180) end
+        end
+        Wait(0)
     end
 end)
 

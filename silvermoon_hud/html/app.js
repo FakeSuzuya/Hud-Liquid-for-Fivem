@@ -9,7 +9,8 @@ const modules = {
   radar: ['Carte','Map',{map:'Radar',street:'Rue',gps:'Guidage GPS',notifications:'Notifications',compass:'Boussole'}],
   vitals: ['Personnage','UserRound',{health:'Santé',alerts:'Alertes',armor:'Armure',hunger:'Faim',thirst:'Soif',oxygen:'Oxygène'}],
   vehicle: ['Véhicule','CarFront',{speed:'Compteur',gear:'Rapport',fuel:'Carburant',belt:'Ceinture',rpm:'Régime',cruise:'Régulateur',lights:'Phares',highBeams:'Feux de route',engine:'Moteur',telemetry:'Données spéciales',turns:'Clignotants',ticks:'Graduations',odometer:'Kilométrage',sign:'Limitation',brake:'Frein à main',door:'Portière',boot:'Coffre',battery:'Batterie',heat:'Température',limiter:'Limiteur',boost:'Turbo'}],
-  info: ['Voix','AudioLines',{logo:'Logo',voice:'Microphone',dome:'Dôme vocal',clock:'Heure',seconds:'Secondes',voiceRange:'Portée',voiceMeters:'Mètres',wave:'Onde vocale',voiceMotion:'Animations',radio:'Radio',receive:'Réception',speaker:'Indicatifs autorisés',telephone:'Appels',voiceAlerts:'Alertes vocales'}]
+  info: ['Voix','AudioLines',{logo:'Logo',voice:'Microphone',dome:'Dôme vocal',clock:'Heure',seconds:'Secondes',voiceRange:'Portée',voiceMeters:'Mètres',wave:'Onde vocale',voiceMotion:'Animations',radio:'Radio',receive:'Réception',speaker:'Indicatifs autorisés',telephone:'Appels',voiceAlerts:'Alertes vocales'}],
+  commands:['Barre de commandes','ChevronRight',{cmdSuggest:'Suggestions',cmdMotion:'Animations'}]
 };
 const keys = Object.keys(modules);
 const live = {kind:'car',route:0,limit:0,paused:true,safe:1,health:-1,armor:0,hunger:-1,thirst:-1,oxygen:-1,
@@ -24,6 +25,7 @@ function parse(raw, nested=false) {
   try { obj = JSON.parse(raw); } catch { obj = null; }
   const p = {unit:['km/h','mph'].includes(obj?.unit) ? obj.unit : config.unit,
     smart:obj?.smart !== false, dynamic:obj?.dynamic !== false, minimal:obj?.minimal === true, cinema:obj?.cinema === true, modules:{}, flags:{}};
+  p.commandWidth=read(obj?.commandWidth,320,240,520);
   const med=obj?.medical||{};
   p.medical={blur:read(med.blur,75,0,100),volume:read(med.volume,45,0,100),
     size:read(med.size,100,85,110),glass:read(med.glass,80,40,100),location:med.location!==false};
@@ -69,6 +71,7 @@ async function post(name, payload={}) {
       body:JSON.stringify(payload), signal:controller.signal
     });
     if (!r.ok) throw Error(name);
+    if(name==='commandsSubmit')return r.json();
   } finally { clearTimeout(timer); }
 }
 const ruleNames={foot:'À pied',car:'Voiture',moto:'Moto',bike:'Vélo',boat:'Bateau',plane:'Avion',heli:'Hélicoptère',wide:'Ultralarge ≥ 2∶1',hd:'Moins de 1440p',qhd:'1440p à 2159p',uhd:'2160p et plus'};
@@ -614,7 +617,7 @@ function adaptRadar(){
 function avoidOverlap(){
   if(!prefs.avoid)return;
   const fixed=[];
-  const order=[...keys].sort((a,b)=>Number(prefs.modules[b].locked)-Number(prefs.modules[a].locked));
+  const order=keys.filter(k=>k!=='commands').sort((a,b)=>Number(prefs.modules[b].locked)-Number(prefs.modules[a].locked));
   const gap=6;
   for(const id of order){
     const p=positions[id];
@@ -636,6 +639,19 @@ function avoidOverlap(){
     fixed.push(p);
   }
 }
+function positionCommands(W,H,unit,sx,sy){
+  const el=$('commands'), m=prefs.modules.commands;
+  const scale=Math.min(Math.max(.86,unit)*m.scale/100,(W-2*sx)/prefs.commandWidth,(H-2*sy)/136);
+  const w=prefs.commandWidth*scale, h=38*scale;
+  const dx=Math.max(0,W-2*sx-w),dy=Math.max(0,H-2*sy-h);
+  const x=m.x==null?clamp(48*unit,sx,sx+dx):sx+m.x*dx;
+  const y=m.y==null?clamp(48*unit,sy,sy+dy):sy+m.y*dy;
+  positions.commands={x,y,w,h,dx,dy,sx,sy,scale};
+  el.style.cssText='--size:'+scale+';--alpha:'+m.alpha/100+';left:'+x+'px;top:'+y+'px;width:'+prefs.commandWidth+'px';
+  el.classList.toggle('locked',m.locked);
+  el.classList.toggle('above',y+136*scale>H-sy);
+  el.classList.toggle('still',lowMotion()||!prefs.flags.cmdMotion);
+}
 function layout() {
   if (!prefs) return;
   const W = innerWidth, H = innerHeight, base = .80*Math.min(H/941,W/1420);
@@ -646,6 +662,10 @@ function layout() {
   const left = Math.max(sx,34*base), bottom = Math.max(sy,31*base);
   for (const id of keys) {
     const m = prefs.modules[id], el = $(id);
+    if(id==='commands'){
+      if(editing || !el.hidden) positionCommands(W,H,unit,sx,sy);
+      continue;
+    }
     const scale = sizes[id]*m.scale/100;
     const w = el.offsetWidth*scale, h = el.offsetHeight*scale;
     const dx = Math.max(0,W-2*sx-w), dy = Math.max(0,H-2*sy-h);
@@ -667,6 +687,7 @@ function layout() {
   }
   avoidOverlap();
   for(const id of keys){
+    if(id==='commands')continue;
     const {x,y,scale}=positions[id];
     $(id).style.cssText='--size:'+scale+';--alpha:'+prefs.modules[id].alpha/100+';left:'+x+'px;top:'+y+'px';
   }
@@ -738,7 +759,7 @@ function update(values) {
   }
 }
 
-const pages={radar:'Carte et GPS',vitals:'Personnage',vehicle:'Véhicule',info:'Voix et heure',
+const pages={commands:'Barre de commandes',radar:'Carte et GPS',vitals:'Personnage',vehicle:'Véhicule',info:'Voix et heure',
   display:'Affichage',comfort:'Confort',automatic:'Profils automatiques',transfer:'Transférer un profil'};
 let page='radar', returnFocus, pageMotion;
 const rail=$('panel').querySelector('.rail');
@@ -773,7 +794,7 @@ function pageView(next){
 for(const btn of document.querySelectorAll('#settings button'))btn.onclick=()=>pageView(btn.dataset.page);
 function slider(el){
   el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%');
-  const label=Number(el.value).toLocaleString('fr-FR')+(el.id==='duration'?' s':el.id==='voiceDelay'?' ms':' %');
+  const label=Number(el.value).toLocaleString('fr-FR')+(el.id==='commandWidth'?' px':el.id==='duration'?' s':el.id==='voiceDelay'?' ms':' %');
   el.nextElementSibling.value=label;
   el.setAttribute('aria-valuetext',label);
 }
@@ -788,6 +809,7 @@ for (const id of keys) {
   $('tabs').append(btn);
   $(id).addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    if (!editing && id==='commands')return;
     if (!editing) { if (demo) openEditor(id); return; }
     e.preventDefault();
     select(id,id);
@@ -816,6 +838,12 @@ function select(id,next=page) {
   historyButtons();
   text('moveHint', $('lock').checked?'Position et taille verrouillées.':'Glisse le module ou utilise les flèches. Maj accélère le déplacement.');
   text('presetHelp',({immersive:'Carte réduite à pied, compteur compact et heure sur F7.',balanced:'Les jauges apparaissent en fonction de tes besoins.',full:'Les jauges disponibles restent visibles en permanence.'})[prefs.preset]);
+  $('cmdPrefs').hidden=id!=='commands';
+  if(id==='commands'){
+    $('commandWidth').value=prefs.commandWidth;
+    slider($('commandWidth'));
+    $('commandWidth').disabled=$('cmdHome').disabled=$('lock').checked;
+  }
   $('voicePrefs').hidden=id!=='info';
   if(id==='info')for(const [key,value] of Object.entries(prefs.comms)){
     const el=$(key);
@@ -916,6 +944,10 @@ function openEditor(id='radar') {
   switchSlot(manual??prefs.active);
   initial = JSON.stringify(prefs);
   editing = true;
+  $('commands').hidden=false;
+  $('commands').classList.remove('closing');
+  $('cmdText').disabled=true;
+  $('cmdText').value='/hudc';
   document.body.classList.add('editing');
   $('panel').style.cssText = '';
   $('panel').inert=false;
@@ -930,6 +962,9 @@ function openEditor(id='radar') {
 function closeEditor(save, notify=true) {
   if (!editing) return;
   editing = false;
+  $('commands').hidden=true;
+  $('cmdText').disabled=false;
+  $('cmdText').value='';
   endDrag(); $('scene').value='';
   if(demo && $('voiceSim').selectedIndex>0){$('voiceSim').selectedIndex=0;$('voiceSim').onchange()}
   if (!save) prefs = parse(initial);
@@ -1141,7 +1176,7 @@ if(demo)window.addEventListener('keydown',e=>{
     update({bearing,heading:bearing});
   }
   if(e.code==='KeyG')update({route:live.route?0:2450,turn:4,junction:120,eta:4,limit:live.route?0:70});
-  if(e.code==='KeyT')update(preview(variants[++variant%variants.length]));
+  if(e.code==='Digit0')update(preview(variants[++variant%variants.length]));
   if(e.code==='KeyK')update({armor:live.armor?0:74});
   if(e.code==='KeyD')update({limit:live.limit===70?130:70});
   if(e.code==='KeyJ')update({indicators:live.indicators===1?0:1});
@@ -1330,7 +1365,7 @@ $('copy').onclick=()=>{
 $('load').onclick=()=>{
   try{
     const raw=$('code').value,obj=JSON.parse(raw);
-    if(!['mph','km/h'].includes(obj.unit)||!keys.every(id=>Number.isFinite(obj.modules?.[id]?.scale)))throw Error();
+    if(!['mph','km/h'].includes(obj.unit)||!keys.filter(k=>k!=='commands').every(id=>Number.isFinite(obj.modules?.[id]?.scale)))throw Error();
     checkpoint();applySlot(parse(raw,true));text('feedback','Importé');
   }catch{text('feedback','Profil invalide')}
 };

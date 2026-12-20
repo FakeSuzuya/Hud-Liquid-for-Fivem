@@ -6,7 +6,9 @@
   <title>Silvermoon RP · HUD</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="assets/icons.js"></script>
+  <link rel="stylesheet" href="commands.css">
   <script defer src="app.js"></script>
+  <script defer src="commands.js"></script>
 <link rel="stylesheet" href="death.css">
 <script defer src="death.js"></script>
 </head>
@@ -81,6 +83,16 @@
     </section>
     <div id="more" class="glass" hidden></div>
   </main>
+  <section class="module" id="commands" aria-label="Barre de commandes" hidden>
+    <div class="cmdSurface">
+      <div class="cmdLine">
+        <i data-icon="ChevronRight"></i>
+        <input id="cmdText" aria-label="Commande" role="combobox" aria-controls="cmdList" aria-expanded="false" aria-autocomplete="list" maxlength="512" placeholder="Commande…" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <i data-icon="CornerDownLeft"></i>
+      </div>
+      <div id="cmdList" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+  </section>
   <div id="grid" hidden></div><div id="gx" hidden></div><div id="gy" hidden></div>
   <aside id="panel" role="dialog" aria-labelledby="editorTitle" hidden>
     <header>
@@ -113,6 +125,10 @@
       </div>
       
           <div class="choices switches"><label>Verrouiller<input type="checkbox" id="lock"></label><label>Grille magnétique<input type="checkbox" id="snap" checked></label></div>
+          <div id="cmdPrefs" hidden>
+            <div class="sliders"><label>Largeur<input type="range" id="commandWidth" min="240" max="520" step="4"><output></output></label></div>
+            <button id="cmdHome">Réinitialiser la position</button>
+          </div>
           <div id="voicePrefs" hidden>
             <h3>Microphone et communications</h3>
             <div class="choices">
