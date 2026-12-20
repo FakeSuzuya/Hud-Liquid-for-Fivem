@@ -1,4 +1,62 @@
-# Silvermoon RP · HUD 2.12.4
+# Silvermoon RP · HUD 2.13.1
+
+## Réveil après réanimation · 2.13.1
+
+À la sortie de l’inconscience, le HUD rend les contrôles avec la transition habituelle. Un voile bleu argenté s’estompe sur les bords pendant 10 secondes. Le mode performance et la réduction des animations le masquent. Le personnage boite pendant 5 minutes. À pied, le sprint est désactivé et le coefficient de déplacement vaut 0,70. Le temps continue de passer en véhicule et dans l’eau. Les contrôles de conduite et de nage restent inchangés.
+
+Le bloc `Config.DeathScreen.Recovery` permet d’ajuster `ScreenMs` (10 000), `LimpMs` (300 000), `MoveRate` (0,70) ou de désactiver la récupération avec `Enabled = false`. La vitesse effective dépend de la démarche et du moteur de jeu.
+
+Le client reconnaît les sorties confirmées `hospital`, `revive` et `alive` du coma suivi. Avec un système médical externe, appeler FinishComa après avoir relevé le joueur. Toute sortie alive, y compris un réveil administratif pendant un coma suivi, utilise la même récupération. Une nouvelle inconscience, la déconnexion ou l’arrêt du HUD interrompt le délai, sans persistance. Vérifier la compatibilité avec les ressources tierces qui imposent aussi une démarche.
+
+
+## 2.13.0 · Barre de commandes
+
+Appuyer sur **T**, saisir le nom après le `/` puis valider avec **Entrée**. **Échap** annule. Le raccourci se modifie dans les paramètres FiveM. La barre reste invisible au repos.
+
+| Geste | Résultat |
+|---|---|
+| Saisir `/hu` | Jusqu’à trois suggestions, dont `/hudc` et `/hud` |
+| Haut ou bas | Parcourir les résultats, ou l’historique quand la liste est vide |
+| Tab | Compléter la suggestion sélectionnée avec une espace |
+| Ctrl + A, Ctrl + V | Sélectionner, coller une ligne |
+| `/hudc` ou `/hud` | Ouvrir les réglages existants |
+
+Dans **Barre de commandes**, déplacer l’aperçu à la souris ou au clavier, régler la taille, l’opacité et la largeur (240 à 520 px), activer les suggestions et les animations ou réinitialiser la position. La commande simulée est inactive. **Enregistrer** applique les modifications au profil. Les anciens profils conservent leurs autres modules.
+
+### Déploiement
+
+Conserver le dossier `silvermoon_hud` et sauvegarder le dossier précédent avec sa configuration. Fusionner les réglages locaux dans la nouvelle version, y compris les paramètres médicaux. Garder la ressource système `chat` pour ses événements et exports. Exemple d’ordre de démarrage avec la ressource RP 3D optionnelle déjà installée sur le serveur de test.
+
+```cfg
+ensure chat
+ensure silvermoon_hud
+ensure silvermoon_rptext
+```
+
+Le thème du HUD cache la page du chat standard. Le contrôle 245 est neutralisé dans la boucle native existante. Les messages, arrivées, départs et réponses envoyés uniquement à `chat:addMessage` ne sont pas visibles. Pour une confirmation utile, utiliser une notification HUD ciblée. Éviter un deuxième script qui capte T. Une interface tierce sans focus peut déclarer son état par `SetContext`. Au redémarrage, relancer les ressources dépendantes arrêtées par FXServer. Pour revenir en arrière, restaurer le dossier précédent et redémarrer les ressources concernées.
+
+### Catalogue et permissions
+
+Dans `config.lua`, compléter `Config.CommandBar.Public` avec les noms publics en minuscules sans barre oblique. Exemple pour une ressource enregistrant déjà une commande garage.
+
+```lua
+Config.CommandBar.Public.garage = 'Ouvrir mon garage'
+```
+
+Pour une ressource dont **toutes** les commandes sont publiques, utiliser `Config.CommandBar.PublicResources['mes_emotes'] = true`. Ne jamais y inscrire une ressource mixte ou administrative. Seules les commandes enregistrées sont proposées. La barre ne crée ni /report, ni /id, ni /help. Les deux commandes 3D sont exécutées une seule fois par leur ressource.
+
+Les événements `chat:addSuggestion`, `chat:addSuggestions` et `chat:removeSuggestion` modifient les descriptions ou la visibilité. Le retrait d’une suggestion ne révoque pas un droit. Les scripts qui publient leurs textes une seule fois doivent les republier après le redémarrage du HUD.
+
+Pour une commande serveur privée, ne pas la déclarer publique. La permission de présentation `silvermoon.bar.nom` se cumule avec `command.nom`. Si le métier dépend d’un framework, ajouter aussi son contrôle dans `visible` de `server/commands.lua`. Conserver impérativement les validations dans la commande serveur d’origine. La liste est demandée au démarrage puis à l’ouverture. Aucun texte n’est envoyé pour les suggestions. Les commandes locales passent par le registre client et son contrôle ACE.
+
+La barre accepte une seule ligne commençant par une barre oblique, refuse les séparateurs de commandes et les canaux de discussion connus. Elle utilise `ExecuteCommand` côté client. Les restrictions de cette interface ne constituent pas une politique globale pour F8 ou les autres ressources.
+
+### Confidentialité et essais
+
+Les 20 dernières commandes admissibles restent en mémoire, sans doublons successifs. Seules /hud, /hudc, /id, /help et /emote avec un nom simple sont rappelées. Les rapports, textes RP, paramètres libres et commandes inconnues sont exclus. L’historique est perdu au déchargement de la NUI et réinitialisé à la déconnexion du personnage ESX ou QB.
+
+Les tests navigateur couvrent le clavier, les profils, les bords d’écran et cinq résolutions. Les tests Lua utilisent des natives simulées. FXServer local a démarré la ressource. Avant production, contrôler en jeu les droits des groupes réels, la restitution des contrôles, le téléphone, l’inventaire et le rendu 3D avec deux clients.
+
 
 Dans /hud ou /hudc, déplacer le cadre du radar puis relâcher pour recaler le fond et les blips. Le radar natif se masque pendant le glissement. Laisser la grande carte fermée pour voir le résultat.
 
@@ -90,7 +148,7 @@ exports['silvermoon_hud']:SetSpeedLimit(nil) -- fin de la zone
 TriggerClientEvent('silvermoon:notify', source, 'Paiement reçu  + 250 $', 'money')
 ```
 
-**Démo HTML.** T fait défiler les compteurs. G bascule le guidage, A simule les alertes, B la ceinture et N une notification. Répéter N pour tester le regroupement. La démonstration utilise des données fictives. Les tests ont couvert les interactions dans Chromium et les scénarios Lua simulés, sans connexion à un serveur de jeu.
+**Démo HTML.** T ouvre la barre. La touche 0 fait défiler les compteurs. G bascule le guidage, A simule les alertes, B la ceinture et N une notification. Répéter N pour tester le regroupement. La démonstration utilise des données fictives. Les tests ont couvert les interactions dans Chromium et les scénarios Lua simulés, sans connexion à un serveur de jeu.
 
 ## Nouveautés de la version 2
 
@@ -211,7 +269,7 @@ Le cadran standard mesure 135 px à 1080p. L’ancrage réserve 2,5 % à droite 
 | B / F | Ceinture / carburant en réserve |
 | D / C | Alterner 70 et 130 km/h / régulateur |
 | A / E / P | Panne et alertes / électrique / ajouter 1 km |
-| T / V / H | Catégorie / entrée et sortie / configuration |
+| 0 / V / H | Catégorie / entrée et sortie / configuration |
 
 ### Branchement en jeu
 
@@ -326,4 +384,4 @@ Le tracé ECG s’anime pendant l’inconscience. Réduction des animations et m
 
 Le voile périphérique respire sur deux passages du tracé ECG sans déplacer les textes. Le décor perd ses couleurs sur 1,8 s puis retrouve sa netteté et ses couleurs sur 1,1 s au réveil. Un filtre GTA déjà actif conserve la priorité. Les modes performance et animations réduites désactivent la pulsation visuelle et les transitions de couleur.
 
-Dans Config.DeathScreen, Breathing active le voile, Desaturation règle la perte de couleur de 0 à 1 (0,68 par défaut), HideReticle masque le viseur GTA et HideChat contrôle le chat Cfx. Le thème silvermoon_medical masque la fenêtre du chat standard sans effacer l’historique ni modifier les préférences. Pour un chat personnalisé, écouter l’événement client silvermoon:medical:hideChat avec un booléen. Les viseurs dessinés par une autre ressource restent indépendants.
+Dans Config.DeathScreen, Breathing active le voile, Desaturation règle la perte de couleur de 0 à 1 (0,68 par défaut), HideReticle masque le viseur GTA et HideChat émet le signal médical de masquage. Depuis 2.13.0, le thème masque le chat standard en permanence. Pour un chat personnalisé, écouter l’événement client silvermoon:medical:hideChat avec un booléen. Les viseurs dessinés par une autre ressource restent indépendants.

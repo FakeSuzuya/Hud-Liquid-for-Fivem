@@ -64,6 +64,7 @@ Config = {
 }
 
 Config.DeathScreen = {
+    Recovery = {Enabled=true, ScreenMs=10000, LimpMs=300000, MoveRate=0.70},
     Enabled=true, Adapter='auto', -- auto, standalone, external
     Resources={'esx_ambulancejob','qb-ambulancejob','qbx_medical','wasabi_ambulance'},
     Jobs={ambulance=true,ems=true}, Radius=7.0,

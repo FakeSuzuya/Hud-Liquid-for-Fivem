@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'silvermoon_hud'
 description 'Silvermoon RP • HUD et radar natif'
-version '2.13.0'
+version '2.13.1'
 
 ui_page 'html/index.html'
 chat_theme 'silvermoon_medical' { style = 'body{display:none!important}', script = 'html/medical-chat.js' }
@@ -24,6 +24,7 @@ client_scripts {
     'client/vehicle.lua',
     'client/radar.lua',
     'client/medical_effects.lua',
+    'client/recovery.lua',
     'client/death.lua',
     'client/main.lua',
     'client/commands.lua'

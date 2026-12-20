@@ -102,6 +102,7 @@ function H.medicalTick(medical,ped)
     end
     local now=GetGameTimer()
     if not pending then
+        H.stopRecovery()
         if C.Adapter=='external' then return end
         if C.Adapter=='auto' then
             for _,name in ipairs(C.Resources) do
@@ -132,6 +133,7 @@ end)
 RegisterNetEvent('sm:medical:state',function(id,stage,elapsed,noLoss,care,external)
     pending,reported=nil,nil
     if not case or case.id~=id then
+        H.stopRecovery()
         if case then cleanup(0) end
         local ok,err=pcall(function()
             enter(id)
@@ -174,6 +176,7 @@ RegisterNetEvent('sm:medical:end',function(id,mode)
         TriggerEvent('silvermoon:medical:recovered',mode)
     end
     cleanup(H.reduceMotion and 0 or 1100)
+    if mode=='hospital' or mode=='revive' or mode=='alive' then H.startRecovery() end
 end)
 local function active()
     return case and not IsPauseMenuActive() and not IsNuiFocused()

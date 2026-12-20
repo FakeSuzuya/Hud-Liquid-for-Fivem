@@ -37,6 +37,24 @@
     </div>
     <button id="medClose" hidden>Fermer l’aperçu · Échap</button>`;
   document.body.append(root);
+  // Le voile est indépendant du panneau pour rendre la main dès le réveil.
+  const wake=document.createElement('div');
+  wake.id='medRecovery';
+  wake.hidden=true;
+  wake.setAttribute('aria-hidden','true');
+  document.body.prepend(wake);
+  let awakening;
+  function recovery(ms){
+    awakening?.cancel();
+    wake.hidden=true;
+    if(!Number.isFinite(ms)||ms<=0||lowMotion())return;
+    wake.hidden=false;
+    awakening=wake.animate([
+      {opacity:0},{opacity:.94,offset:.085},{opacity:.6,offset:.28},
+      {opacity:.66,offset:.41},{opacity:.29,offset:.68},{opacity:0}
+    ],{duration:ms,easing:'linear'});
+    awakening.onfinish=()=>{wake.hidden=true};
+  }
   const trace=$('ecg').firstElementChild;
   const pulse=trace.cloneNode();
   pulse.setAttribute('pathLength','100');
@@ -156,6 +174,7 @@
     toastEnd=setTimeout(dismissReceipt,5000);
   }
   function show(v){
+    recovery(0);
     clearTimeout(closing);
     if(!current || current.id!==v.id){stopHold();put(el('h1'),'Vous êtes inconscient')}
     const called=current?.id===v.id && current.stage==='UNCONSCIOUS' &&
@@ -182,6 +201,7 @@
     clearTimeout(hold);hold=null;$('medReturn').classList.remove('pressed');
   }
   function close(mode){
+    if(demo && ['hospital','revive'].includes(mode))recovery(10000);
     clearInterval(timer);clearTimeout(beatTimer);lastBeat=0;stopHold();dismissReceipt();
     if(demo)$('medLab').hidden=true;current=null;sim=false;rate=1;
     root.classList.remove('medHidden');
@@ -196,6 +216,7 @@
     if(m.action!=='medical'||demo)return;
     if(m.kind==='state'){put(el('h1'),'Vous êtes inconscient');show(m.value)}
     else if(m.kind==='end')close(m.value);
+    else if(m.kind==='recovery')recovery(m.value);
     else if(current && m.kind==='hide'){current.hidden=m.value;draw()}
     else if(m.kind==='hold')$('medReturn').classList.toggle('pressed',m.value);
   });

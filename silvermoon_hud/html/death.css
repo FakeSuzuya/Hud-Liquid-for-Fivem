@@ -100,3 +100,10 @@
 @media(prefers-reduced-motion:reduce){#medical *{animation:none!important;transition:none!important}}
 
 #medical:has(#medClose:not([hidden])){pointer-events:auto}
+
+/* La vision centrale reste dégagée. Aucun changement de caméra ni de focus. */
+#medRecovery{position:fixed;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 48%,transparent 26%,#a9c9e814 56%,#101c2b9c 100%),
+    linear-gradient(180deg,#c3cedb2b,transparent 42%,#101c2b26)}
+.reduce #medRecovery,.performance #medRecovery{display:none}
+@media(prefers-reduced-motion:reduce){#medRecovery{display:none}}
